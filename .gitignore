@@ -17,3 +17,15 @@ apps/
 chromeDriver
 .tmp
 *.mp4
+
+# Allure reports
+allure-results/
+!allure-results/environment.properties
+allure-report/
+allure-history/
+
+# Environment variables
+.env
+
+# Windows reserved names
+nul

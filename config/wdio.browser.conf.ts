@@ -17,15 +17,5 @@ export const config: WebdriverIO.Config = {
         {
             browserName: "chrome",
         },
-        {
-            browserName: "firefox",
-        },
-        {
-            browserName: "edge",
-        },
-        {
-            "wdio:maxInstances": 1,
-            browserName: "safari",
-        },
     ],
 };

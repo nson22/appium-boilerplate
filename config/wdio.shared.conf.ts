@@ -1,3 +1,6 @@
+import "dotenv/config";
+import allure from "@wdio/allure-reporter";
+
 /**
  * All not needed configurations, for this boilerplate, are removed.
  * If you want to know which configuration options you have then you can
@@ -43,7 +46,7 @@ export const config: WebdriverIO.Config = {
     // Define all options that are relevant for the WebdriverIO instance here
     //
     // Level of logging verbosity: trace | debug | info | warn | error | silent
-    logLevel: 'debug',
+    logLevel: "debug",
     // Set specific log levels per logger
     // loggers:
     // - webdriver, webdriverio
@@ -65,7 +68,7 @@ export const config: WebdriverIO.Config = {
     // with `/`, the base url gets prepended, not including the path portion of your baseUrl.
     // If your `url` parameter starts without a scheme or `/` (like `some/path`), the base url
     // gets prepended directly.
-    baseUrl: 'http://the-internet.herokuapp.com',
+    baseUrl: process.env.BASE_URL || "http://localhost",
     // Default timeout for all waitFor* commands.
     /**
      * NOTE: This has been increased for more stable Appium Native app
@@ -83,9 +86,7 @@ export const config: WebdriverIO.Config = {
     // commands. Instead, they hook themselves up into the test process.
     //
     // Services are empty here but will be defined in the
-    // - wdio.shared.browserstack.conf.ts
     // - wdio.shared.local.appium.conf.ts
-    // - wdio.shared.sauce.conf.ts
     // configuration files
     services: [],
     // Framework you want to run your specs with.
@@ -94,7 +95,7 @@ export const config: WebdriverIO.Config = {
     //
     // Make sure you have the wdio adapter package for the specific framework installed
     // before running any tests.
-    framework: 'mocha',
+    framework: "mocha",
     // The number of times to retry the entire spec file when it fails as a whole
     // specFileRetries: 1,
     //
@@ -107,10 +108,22 @@ export const config: WebdriverIO.Config = {
     // Test reporter for stdout.
     // The only one supported by default is 'dot'
     // see also: https://webdriver.io/docs/dot-reporter
-    reporters: ['spec'],
+    reporters: [
+        "spec",
+        [
+            "allure",
+            {
+                outputDir: "allure-results",
+                disableWebdriverStepsReporting: false,
+                disableWebdriverScreenshotsReporting: false,
+                useCucumberStepReporter: false,
+                addConsoleLogs: true,
+            },
+        ],
+    ],
     // Options to be passed to Mocha.
     mochaOpts: {
-        ui: 'bdd',
+        ui: "bdd",
         /**
          * NOTE: This has been increased for more stable Appium Native app
          * tests because they can take a bit longer.
@@ -127,6 +140,39 @@ export const config: WebdriverIO.Config = {
     // resolved to continue.
     //
     /**
-     * NOTE: No Hooks are used in this project, but feel free to add them if you need them.
+     * Add Allure feature label when the suite starts.
      */
+    beforeSuite: async function (suite) {
+        allure.addFeature(suite.title);
+    },
+
+    /**
+     * Add Allure metadata labels at the start of each test.
+     */
+    beforeTest: async function () {
+        allure.addLabel(
+            "baseUrl",
+            process.env.BASE_URL || process.env.ROUTER_URL || "N/A",
+        );
+        allure.addLabel("nodeEnv", process.env.NODE_ENV || "test");
+        allure.addLabel(
+            "browser",
+            (browser.capabilities as WebdriverIO.Capabilities).browserName ||
+                "unknown",
+        );
+    },
+
+    /**
+     * Capture a screenshot and attach it to the Allure report on test failure.
+     */
+    afterTest: async function (test, context, { error, passed }) {
+        if (error || !passed) {
+            const screenshot = await browser.takeScreenshot();
+            allure.addAttachment(
+                "Screenshot on failure",
+                Buffer.from(screenshot, "base64"),
+                "image/png",
+            );
+        }
+    },
 };

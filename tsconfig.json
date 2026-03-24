@@ -13,12 +13,8 @@
             "@wdio/types",
             "@wdio/globals/types",
             "@wdio/mocha-framework",
-            "expect-webdriverio",
-            "@wdio/sauce-service",
+            "expect-webdriverio"
         ]
     },
-    "include": [
-        "./config/**/*.ts",
-        "./tests/**/*.ts"
-    ]
+    "include": ["./config/**/*.ts", "./tests/**/*.ts"]
 }
