@@ -1,5 +1,6 @@
 import "dotenv/config";
-import allure from "@wdio/allure-reporter";
+// @ts-ignore
+import VideoReporter from "wdio-video-reporter";
 
 /**
  * All not needed configurations, for this boilerplate, are removed.
@@ -68,7 +69,7 @@ export const config: WebdriverIO.Config = {
     // with `/`, the base url gets prepended, not including the path portion of your baseUrl.
     // If your `url` parameter starts without a scheme or `/` (like `some/path`), the base url
     // gets prepended directly.
-    baseUrl: process.env.BASE_URL || "http://localhost",
+    baseUrl: process.env.ECOMMERCE_URL || "http://localhost",
     // Default timeout for all waitFor* commands.
     /**
      * NOTE: This has been increased for more stable Appium Native app
@@ -108,27 +109,39 @@ export const config: WebdriverIO.Config = {
     // Test reporter for stdout.
     // The only one supported by default is 'dot'
     // see also: https://webdriver.io/docs/dot-reporter
+
+    // Test reporter configuration
     reporters: [
         "spec",
         [
-            "allure",
+            "junit",
             {
-                outputDir: "allure-results",
-                disableWebdriverStepsReporting: false,
-                disableWebdriverScreenshotsReporting: false,
-                useCucumberStepReporter: false,
-                addConsoleLogs: true,
+                outputDir: "./junit-results",
+                outputFileFormat: function (options) {
+                    return `results-${options.cid}.xml`;
+                },
+                attachments: true,
+            },
+        ],
+        [
+            VideoReporter,
+            {
+                saveAllVideos: true, // If true, also saves videos for successful test cases
+                videoSlowdownMultiplier: 3, // Higher to get slower videos, lower for faster videos [Value 1-100]
+                videoRenderTimeout: 5, // Timeout in seconds for rendering videos after tests are done
+                outputDir: "./results/videos", // Directory to store video files
             },
         ],
     ],
+
     // Options to be passed to Mocha.
     mochaOpts: {
         ui: "bdd",
         /**
-         * NOTE: This has been increased for more stable Appium Native app
-         * tests because they can take a bit longer.
+         * NOTE: This has been increased for nRF Connect BLE test execution
+         * which includes: browser test + WiFi restart wait + BLE provisioning
          */
-        timeout: 3 * 60 * 1000, // 3min
+        timeout: 5 * 60 * 1000, // 5min
     },
     //
     // =====
@@ -140,39 +153,12 @@ export const config: WebdriverIO.Config = {
     // resolved to continue.
     //
     /**
-     * Add Allure feature label when the suite starts.
-     */
-    beforeSuite: async function (suite) {
-        allure.addFeature(suite.title);
-    },
-
-    /**
-     * Add Allure metadata labels at the start of each test.
-     */
-    beforeTest: async function () {
-        allure.addLabel(
-            "baseUrl",
-            process.env.BASE_URL || process.env.ROUTER_URL || "N/A",
-        );
-        allure.addLabel("nodeEnv", process.env.NODE_ENV || "test");
-        allure.addLabel(
-            "browser",
-            (browser.capabilities as WebdriverIO.Capabilities).browserName ||
-                "unknown",
-        );
-    },
-
-    /**
-     * Capture a screenshot and attach it to the Allure report on test failure.
+     * Capture a screenshot on test failure for JUnit reports
      */
     afterTest: async function (test, context, { error, passed }) {
         if (error || !passed) {
-            const screenshot = await browser.takeScreenshot();
-            allure.addAttachment(
-                "Screenshot on failure",
-                Buffer.from(screenshot, "base64"),
-                "image/png",
-            );
+            // Take screenshot on failure - JUnit can access these via attachments: true
+            await browser.takeScreenshot();
         }
     },
 };

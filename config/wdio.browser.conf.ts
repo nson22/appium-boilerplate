@@ -6,7 +6,10 @@ export const config: WebdriverIO.Config = {
     // ============
     // Specs
     // ============
-    specs: ["../tests/specs/**/browser*.spec.ts"],
+    specs: [
+        "../tests/specs/**/browser*.spec.ts",
+        "../tests/specs/web/*.spec.ts",
+    ],
 
     // ============
     // Capabilities
@@ -16,6 +19,17 @@ export const config: WebdriverIO.Config = {
     capabilities: [
         {
             browserName: "chrome",
+            "goog:chromeOptions": {
+                args: [
+                    "--window-size=1920,1080",
+                    "--disable-gpu",
+                    "--disable-dev-shm-usage",
+                    "--no-sandbox",
+                ],
+            },
         },
     ],
+
+    // Service configuration
+    services: ["devtools"],
 };

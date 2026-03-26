@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    ESC-01: WiFi Provisioning Test - Escaped Backslash (\\)
+    
+    This test connects to a spinning bike via BLE and provisions WiFi credentials
+    using the Ziyou Communication Protocol V1.7.2.
+    
+    SSID:     home\\net     (literal: home + two backslashes + net)
+    Password: pass\\word    (literal: pass + two backslashes + word)
+    
+    Ziyou AT command (escaped): "home\\\\net","pass\\\\word"\n
+    
+    Usage:
+        adb push ESC-01.xml "/sdcard/Android/data/no.nordicsemi.android.mcp/files/Test/ESC-01.xml"
+        adb shell am start-foreground-service -a no.nordicsemi.android.action.START_TEST \
+            -e no.nordicsemi.android.test.extra.EXTRA_FILE_PATH "/sdcard/Android/data/no.nordicsemi.android.mcp/files/Test/ESC-01.xml" \
+            -e EXTRA_ADDRESS "C1:33:36:33:4F:76"
+-->
+<test-suite description="ESC-01: WiFi Provisioning - Escaped Backslash">
+
+    <!-- Ziyou Communication Protocol UUIDs -->
+    <set name="WIFI_SERVICE" value="FE020000-0000-1000-8000-00805F9B34FB" />
+    <set name="WIFI_WRITE_CHAR" value="FE020001-0000-1000-8000-00805F9B34FB" />
+    <set name="WIFI_NOTIFY_CHAR" value="FE020002-0000-1000-8000-00805F9B34FB" />
+    <set name="WIFI_STATUS_CHAR" value="FE020003-0000-1000-8000-00805F9B34FB" />
+    <set name="CCCD_UUID" value="00002902-0000-1000-8000-00805F9B34FB" />
+
+    <!--
+        TURN ON WIFI\n  =>  hex: 5455524E204F4E20574946490A
+        
+        WiFi credentials AT command: "home\\\\net","pass\\\\word"\n
+        hex: 22686F6D655C5C5C5C6E6574222C22706173735C5C5C5C776F7264220A
+    -->
+
+    <!-- Target device - address injected via -e EXTRA_ADDRESS -->
+    <target id="bike" name="Spinning Bike" address="${EXTRA_ADDRESS}" />
+
+    <test id="wifi_provision" description="WiFi provisioning with escaped backslash SSID/password" target="bike">
+
+        <!-- Step 1: Connect to bike via BLE -->
+        <connect description="Connect to spinning bike" timeout="10000" />
+
+        <!-- Step 2: Discover GATT services -->
+        <discover-services description="Discover GATT services" timeout="10000" />
+
+        <!-- Step 3: Enable notifications on WiFi response characteristic (Char 2) -->
+        <write-descriptor
+            description="Enable notifications on WiFi response characteristic"
+            uuid="${CCCD_UUID}"
+            service-uuid="${WIFI_SERVICE}"
+            characteristic-uuid="${WIFI_NOTIFY_CHAR}"
+            value="0100" />
+
+        <!-- Step 4: Write TURN ON WIFI command and wait for WIFI ON notification -->
+        <assert-notification
+            description="Send TURN ON WIFI and wait for WIFI ON response"
+            service-uuid="${WIFI_SERVICE}"
+            characteristic-uuid="${WIFI_NOTIFY_CHAR}"
+            timeout="30000">
+
+            <!-- Write TURN ON WIFI\n (hex: 5455524E204F4E20574946490A) -->
+            <write
+                description="Write TURN ON WIFI command"
+                service-uuid="${WIFI_SERVICE}"
+                characteristic-uuid="${WIFI_WRITE_CHAR}"
+                value="5455524E204F4E20574946490A" />
+
+            <!--
+                Expect WIFI ON notification.
+                Bike responds with "WIFI ON" (without trailing \n).
+                hex: 57494649204F4E
+            -->
+            <assert-value
+                description="Verify WIFI ON response received"
+                value="57494649204F4E"
+                expected="SUCCESS_WARNING_ON_FAIL" />
+        </assert-notification>
+
+        <!-- Step 5: Brief delay before sending credentials -->
+        <sleep description="Wait before sending WiFi credentials" timeout="2000" />
+
+        <!-- Step 6: Write WiFi credentials and wait for OK/FAIL notification -->
+        <assert-notification
+            description="Send WiFi credentials and wait for connection result"
+            service-uuid="${WIFI_SERVICE}"
+            characteristic-uuid="${WIFI_NOTIFY_CHAR}"
+            timeout="60000">
+
+            <!--
+                Write credentials: "home\\\\net","pass\\\\word"\n
+                hex: 22686F6D655C5C5C5C6E6574222C22706173735C5C5C5C776F7264220A
+            -->
+            <write
+                description="Write WiFi credentials (SSID: home\\net, Pass: pass\\word)"
+                service-uuid="${WIFI_SERVICE}"
+                characteristic-uuid="${WIFI_WRITE_CHAR}"
+                value="22686F6D655C5C5C5C6E6574222C22706173735C5C5C5C776F7264220A" />
+
+            <!--
+                Expect OK notification (without trailing \n).
+                hex: 4F4B ("OK")
+                NOTE: If the WiFi network doesn't exist or credentials are wrong,
+                the bike may respond with "FAIL" (hex: 4641494C) or not respond at all.
+                Using SUCCESS_WARNING_ON_FAIL to log the actual response value for debugging.
+            -->
+            <assert-value
+                description="Verify WiFi connection response (expect OK)"
+                value="4F4B"
+                expected="SUCCESS_WARNING_ON_FAIL" />
+        </assert-notification>
+
+        <!-- Step 7: Wait for WiFi connection to stabilize -->
+        <sleep description="Wait for WiFi connection to stabilize" timeout="5000" />
+
+        <!-- Step 8: Read WiFi connection status from Char 3 -->
+        <read
+            description="Read WiFi connection status"
+            service-uuid="${WIFI_SERVICE}"
+            characteristic-uuid="${WIFI_STATUS_CHAR}">
+            <!-- Expect value "1" (hex: 31) = WiFi connected -->
+            <assert-value
+                description="Verify WiFi status = 1 (connected)"
+                value="31"
+                expected="SUCCESS" />
+        </read>
+
+        <!-- Step 9: Disconnect from bike -->
+        <disconnect description="Disconnect from spinning bike" />
+
+    </test>
+
+    <!-- Execute the test -->
+    <run-test ref="wifi_provision" description="ESC-01: Escaped backslash WiFi provisioning test" />
+
+</test-suite>

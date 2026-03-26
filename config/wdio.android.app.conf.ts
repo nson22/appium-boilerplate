@@ -7,8 +7,25 @@ export const config: WebdriverIO.Config = {
     // ============
     // Specs
     // ============
-    specs: ["../tests/specs/**/app*.spec.ts"],
-
+    specs: ["../tests/specs/app/**/*.spec.ts"],
+    reporters: [
+        "spec",
+        [
+            "junit",
+            {
+                outputDir: "junit-results",
+                outputFileFormat: function (options: {
+                    cid: string;
+                    capabilities: WebdriverIO.Capabilities;
+                }) {
+                    return `android.xml`;
+                },
+                // Configuração simplificada do JUnit reporter
+                attachments: true, // Inclui anexos como screenshots nos relatórios
+                packageName: "ziyou.tests", // Nome do pacote para relatórios
+            },
+        ],
+    ],
     // ============
     // Capabilities
     // ============
@@ -30,14 +47,10 @@ export const config: WebdriverIO.Config = {
             "appium:orientation": "PORTRAIT",
             "appium:automationName": "UiAutomator2",
             // The path to the app
-            "appium:app": join(
-                process.cwd(),
-                "apps",
-                //
-                // NOTE: Change this name according to the app version you downloaded
-                "android.wdio.native.app.v2.2.0.apk"
-            ),
-            "appium:appWaitActivity": "com.wdiodemoapp.MainActivity",
+            "appium:app": join(process.cwd(), "apps", "app.apk"),
+            "appium:appPackage":
+                process.env.APP_PACKAGE || "com.ziyouplus.debug",
+            "appium:autoGrantPermissions": true,
             "appium:newCommandTimeout": 240,
         },
     ],

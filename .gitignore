@@ -18,14 +18,16 @@ chromeDriver
 .tmp
 *.mp4
 
-# Allure reports
+# Test reports
+junit-results/
 allure-results/
-!allure-results/environment.properties
 allure-report/
-allure-history/
 
 # Environment variables
 .env
+
+# nRF Connect test results
+results/nrf-connect/*_result.txt
 
 # Windows reserved names
 nul
