@@ -35,7 +35,9 @@
         "appium:inspector": "npx appium --use-plugins=inspector",
         "pretest": "rimraf junit-results && mkdir junit-results",
         "test": "npm run pretest && wdio run config/wdio.browser.conf.ts",
-        "android:report": "npx @testiny/cli automation --project ZIYOU --source 'android-tests' --junit junit-results/android.xml"
+        "android:report": "npx @testiny/cli automation --project ZIYOU --source 'android-tests' --junit junit-results/android.xml",
+        "test:cart-redirect": "npm run pretest && wdio run config/wdio.browser.conf.ts --spec ./tests/specs/web/cart-redirect-junit.spec.ts",
+        "report:cart-redirect": "npx @testiny/cli automation --project ZIYOU --source 'cart-redirect-tests' --junit junit-results/results-*.xml"
     },
     "devDependencies": {
         "@typescript-eslint/eslint-plugin": "^8.50.1",
@@ -58,8 +60,5 @@
         "ts-node": "^10.9.2",
         "typescript": "^5.9.3",
         "wdio-video-reporter": "^6.2.0"
-    },
-    "dependencies": {
-        "@wdio/devtools-service": "^10.2.1"
     }
 }

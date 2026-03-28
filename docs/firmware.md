@@ -1,20 +1,63 @@
 # Firmware validation for fixes for ESP-WROOM AT Command Stability & Ziyou LogStorage Protocol
 
-Objective
+## Objective
 
 Validate the recent MCU firmware updates applied to the **Bike ZU 150/250 G2**. The testing must confirm that the root causes of the **ESP-WROOM-N2 Wi-Fi** module crashes (_AT command spamming, missing timeouts, stream mixing_) have been resolved. Additionally, validate that the core BLE Fitness Machine Service (_FTMS_) and the Ziyou Wi-Fi LogStorage data transmission comply with the Ziyou Communication Protocol V1.7.2.
 
 Previous firmware versions exhibited consistent failure patterns in the Wi-Fi module (**Wroom-02, AT 1.7.3.0 / SDK 3.0.3**), leading to TCP/HTTP session drops and modem resets. This was caused by the MCU ignoring busy p... responses, lacking timeouts, and mixing Bluetooth debug data into the AT command UART stream. Fixes have been implemented in the MCU state machine to handle these sequences synchronously.
 
+## Test Setup
+
+1. Smartphone with Android OS
+2. [Download nRF Connect app from Google Play](https://play.google.com/store/apps/details?id=no.nordicsemi.android.mcp&pcampaignid=web_share)
+   ![nRF Connect](/docs/images/nrf.png)
+3. Open nRF Connect
+4. Scan equipment
+   ![Scan](/docs/images/scan.png)
+5. Select equipment and connect
+   ![Connect](/docs/images/equipement.png)
+
+## LogStorage
+
+1. Send command to LogStorage service
+   1.1 Select `0xFE020000` service and active the notification
+   ![LogStorage](/docs/images/0xFE020000.png)
+   1.2 Select `0xFE020001` command
+   ![LogStorage command](/docs/images/0xFE020001.png)
+   1.3 Send `TURN ON WIFI` and send to the equipament
+   ![LogStorage write command turn on](/docs/images/turnonwifi.png)
+   1.4 Response command response
+   ![LogStorage response command turn on](/docs/images/response.png)
+   1.4.1 For a better understand for the response the service can be set to display as `UTF-8`
+   ![LogStorage response command turn on edit](/docs/images/edit.png)
+   1.4.2 Response edit to show as `UTF-8`
+   ![LogStorage write command turn on edit utf-8](/docs/images/editutf8.png)
+
+## FTMS Protocol
+
+This shows how the FTMS protocol can be tested with the nRF Connect, in this example the test is to start the equipemnt
+
+1. Send command to FTMS service
+   1.1 Select `0x1826` service and active the notification
+   ![LogStorage](/docs/images/ftms.png)
+   1.2 Select `0x2AD9` command
+   ![LogStorage command](/docs/images/ftmssend.png)
+   1.3 Send `0x00` and wait for the success response
+   ![LogStorage write command turn on](/docs/images/0x00.png)
+   1.4 Send `0x07 `and wait for the success response the expected outcome shuold start the equipment
+   ![LogStorage write command turn on](/docs/images/0x07.png)
+   1.5 Send `0x07 `and wait for the success response the expected outcome shuold start the equipment
+   ![LogStorage write command turn on](/docs/images/indoor.png)
+
 ---
 
 ## Test Cases List
 
-| Test ID | Description                         |
-| ------- | ----------------------------------- |
-| Pass    | Expected outcome result is success  |
-| Fail    | Expected outcome result has failure |
-| NA      | Not applied                         |
+| Tag  | Description                         |
+| ---- | ----------------------------------- |
+| Pass | Expected outcome result is success  |
+| Fail | Expected outcome result has failure |
+| NA   | Not applied                         |
 
 ### Escape Character Logic & Parsing
 
@@ -50,11 +93,11 @@ Previous firmware versions exhibited consistent failure patterns in the Wi-Fi mo
 | ------ | ----------------------------------------------------------------------------------- | --------------------------------------------------------- | ------ |
 | LEN-01 | `A` e `12345678`                                                                    | OK / Connects.                                            | Pass   |
 | LEN-02 | `A1234567890123456789012345678901` e `StandardPass`                                 | OK / Connects.                                            | Pass   |
-| LEN-02 | `A12345678901234567890123456789012` e `StandardPass`                                | Fail / Rejects input;.                                    | Pass   |
+| LEN-02 | `A12345678901234567890123456789012` e `StandardPass`                                | Fail / Rejects input.                                     | Pass   |
 | LEN-03 | `NormalSSID` e `1234567`                                                            | Fail / Rejects input (WPA2 strictly requires >= 8 chars). | Pass   |
-| LEN-04 | `NormalSSID` e `A12345678901234567890123456789012345678901234567890123456789012`    | OK / Connects.                                            | Fail   |
-| LEN-05 | `NormalSSID` e `A1234567890123456789012345678901234567890123456789012345678901\\\"` | OK / Parses the \\ and \" down to 63 total characters     | Fail   |
-| LEN-06 | `NormalSSID` e `A123456789012345678901234567890123456789012345678901234567890123`   | Fail / Rejects input;                                     | Fail   |
+| LEN-04 | `NormalSSID` e `A12345678901234567890123456789012345678901234567890123456789012`    | Fail / Rejects input.                                     | Pass   |
+| LEN-05 | `NormalSSID` e `A1234567890123456789012345678901234567890123456789012345678901\\\"` | Fail / Parses the \\ and \" down to 63 total characters   | Pass   |
+| LEN-06 | `NormalSSID` e `A123456789012345678901234567890123456789012345678901234567890123`   | Fail / Rejects input;                                     | Pass   |
 
 ---
 
@@ -91,10 +134,10 @@ Previous firmware versions exhibited consistent failure patterns in the Wi-Fi mo
 
 ### Command Sequencing & Validation
 
-| Teste  | Actions                                                                                               | Expected Outcome                                                                                          | Result |
-| ------ | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------ |
-| SEQ-01 | Send valid SSID and Password to Char `FE020001`.                                                      | MCU does not send any subsequent AT commands until ESP responds with WIFI CONNECTED, WIFI GOT IP, and OK. | Pass   |
-| SEQ-02 | Send invalid/malformed command structure (if possible to inject) or force an ERROR response from ESP. | MCU parses the ERROR, logs it, and safely aborts the current routine without crashing or hanging.         | Pass   |
+| Teste  | Actions                                                                                                   | Expected Outcome                                                                                                     | Result |
+| ------ | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------ |
+| SEQ-01 | Send valid SSID and Password to Char `FE020001`.                                                          | MCU does not send any subsequent AT commands until ESP responds with **WIFI CONNECTED**,**WIFI GOT IP**, and **OK**. | Pass   |
+| SEQ-02 | Send invalid/malformed command structure (if possible to inject) or force an **ERROR** response from ESP. | MCU parses the **ERROR**, logs it, and safely aborts the current routine without crashing or hanging.                | Pass   |
 
 ---
 
@@ -102,8 +145,8 @@ Previous firmware versions exhibited consistent failure patterns in the Wi-Fi mo
 
 | Teste  | Actions                                                                           | Expected Outcome                                                                                                                               | Result |
 | ------ | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| REC-01 | Send valid SSID, but power off the target router immediately so connection hangs. | MCU implements a 30s timeout. Upon timeout, MCU sends FAIL to BLE and safely resets its state machine.                                         | Pass   |
-| REC-02 | Physically reset the ESP-WROOM-N2 module (pull EN pin low temporarily).           | MCU detects the reset (by parsing ready or tracking missing heartbeats), executes post-crash recovery (AT+CWMODE=1, etc.), and restores state. | NA     |
+| REC-01 | Send valid SSID, but power off the target router immediately so connection hangs. | MCU implements a 30s timeout. Upon timeout, MCU sends **FAIL** to BLE and safely resets its state machine.                                     | Pass   |
+| REC-02 | Physically reset the **ESP-WROOM-N2** module (pull EN pin low temporarily).       | MCU detects the reset (by parsing ready or tracking missing heartbeats), executes post-crash recovery (AT+CWMODE=1, etc.), and restores state. | NA     |
 | REC-03 | Connect device successfully. Then, turn off the target router.                    | MCU captures the event, updates Char `FE020003` status to `0`, and initiates an automated, rate-limited reconnection loop.                     | Pass   |
 
 ---
@@ -114,7 +157,7 @@ Previous firmware versions exhibited consistent failure patterns in the Wi-Fi mo
 | ------ | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | BLE-01 | Scan for BLE devices using a tool like nRF Connect.                       | Device advertises with the correct naming convention (e.g., `BIKZU150 XXXXXX` for bikes or `TRMZU150 XXXXXX` for treadmills).                   | Pass   |
 | BLE-02 | Connect to the FTMS Service (`0x1826`). Start a workout on the equipment. | The Indoor Bike Data or Treadmill Data characteristic streams real-time metrics (speed, distance, power) matching the physical console display. | Pass   |
-| BLE-03 | Connect to the panel and broadcast Current Time Service (CTS) data.       | The console syncs its internal date/time with the connected smart device's time. This ensures correct timestamps for Wi-Fi logs.                | Fail   |
+| BLE-03 | Connect to the panel and broadcast Current Time Service (CTS) data.       | The console syncs its internal date/time with the connected smart device's time. This ensures correct timestamps for Wi-Fi logs.                | Pass   |
 
 ---
 

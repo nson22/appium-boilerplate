@@ -1,0 +1,214 @@
+{
+    "info": {
+        "_postman_id": "69c6867d-0002-5ea6-31e2-e682e79ef321",
+        "name": "ZiYou API - Club Checkout with Credit Card",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "description": "Collection for testing ZiYou Club subscription checkout with credit card payment"
+    },
+    "item": [
+        {
+            "name": "1. Generate Customer Token",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"query\": \"mutation GenerateCustomerToken($email: String!, $password: String!) {\\n\\tgenerateCustomerToken(email: $email, password: $password) {\\n\\t\\ttoken\\n\\t}\\n}\\n\",\n  \"operationName\": \"GenerateCustomerToken\",\n  \"variables\": {\n    \"email\": \"{{userEmail}}\",\n    \"password\": \"{{userPassword}}\"\n  }\n}"
+                },
+                "url": {
+                    "raw": "{{graphqlUrl}}",
+                    "host": ["{{graphqlUrl}}"]
+                },
+                "description": "Authenticate and get Bearer token"
+            },
+            "response": []
+        },
+        {
+            "name": "2. Create Customer Address",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"query\": \"mutation CreateCustomerAddress(\\n\\t$firstname: String\\n\\t$lastname: String\\n\\t$telephone: String\\n\\t$postcode: String\\n\\t$street: String\\n\\t$number: String\\n\\t$complement: String\\n\\t$neighborhood: String\\n\\t$region: String\\n\\t$region_code: String\\n\\t$region_id: Int\\n\\t$city: String\\n\\t$country_code: CountryCodeEnum\\n) {\\n\\tcreateCustomerAddress(\\n\\t\\tinput: {\\n\\t\\t\\tfirstname: $firstname\\n\\t\\t\\tlastname: $lastname\\n\\t\\t\\ttelephone: $telephone\\n\\t\\t\\tpostcode: $postcode\\n\\t\\t\\tstreet: [$street]\\n\\t\\t\\tnumber: $number\\n\\t\\t\\tcomplement: $complement\\n\\t\\t\\tneighborhood: $neighborhood\\n\\t\\t\\tregion: {\\n\\t\\t\\t\\tregion: $region\\n\\t\\t\\t\\tregion_code: $region_code\\n\\t\\t\\t\\tregion_id: $region_id\\n\\t\\t\\t}\\n\\t\\t\\tcity: $city\\n\\t\\t\\tcountry_code: $country_code\\n\\t\\t\\tdefault_billing: true\\n\\t\\t\\tdefault_shipping: true\\n\\t\\t}\\n\\t) {\\n\\t\\tid\\n\\t\\tstreet\\n\\t}\\n}\\n\",\n  \"operationName\": \"CreateCustomerAddress\",\n  \"variables\": {\n    \"city\": \"São Paulo\",\n    \"firstname\": \"Test\",\n    \"lastname\": \"Automation\",\n    \"neighborhood\": \"Sé\",\n    \"number\": \"01\",\n    \"postcode\": \"01001001\",\n    \"street\": \"Praça da Sé\",\n    \"telephone\": \"92993012809\",\n    \"region\": \"São Paulo\",\n    \"region_code\": \"SP\",\n    \"region_id\": 508,\n    \"country_code\": \"BR\"\n  }\n}"
+                },
+                "url": {
+                    "raw": "{{graphqlUrl}}",
+                    "host": ["{{graphqlUrl}}"]
+                },
+                "description": "Create default billing/shipping address"
+            },
+            "response": []
+        },
+        {
+            "name": "3. Create Empty Cart",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"query\": \"mutation CreateEmptyCart {\\n    createEmptyCart\\n}\\n\",\n  \"operationName\": \"CreateEmptyCart\",\n  \"variables\": {}\n}"
+                },
+                "url": {
+                    "raw": "{{graphqlUrl}}",
+                    "host": ["{{graphqlUrl}}"]
+                },
+                "description": "Create an empty cart and get cartId"
+            },
+            "response": []
+        },
+        {
+            "name": "4. Add Products To Cart",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"query\": \"mutation AddProductsToCart(\\n    $cartId: String!\\n    $mode: SaleModeEnum!\\n    $quantity: Float!\\n    $sku: String!\\n) {\\n    addProductsToCart(\\n        cartId: $cartId\\n        items: [{ data: { quantity: $quantity, sku: $sku } }]\\n        mode: $mode\\n        reset: true\\n    ) {\\n        cart {\\n            id\\n            sale_mode\\n            items {\\n                id\\n                quantity\\n                prices {\\n                    price {\\n                        value\\n                    }\\n                }\\n                product {\\n                    sku\\n                    stock_status\\n                }\\n            }\\n        }\\n    }\\n}\\n\",\n  \"operationName\": \"AddProductsToCart\",\n  \"variables\": {\n    \"cartId\": \"{{cartId}}\",\n    \"mode\": \"RENT\",\n    \"quantity\": 1,\n    \"sku\": \"club\"\n  }\n}"
+                },
+                "url": {
+                    "raw": "{{graphqlUrl}}",
+                    "host": ["{{graphqlUrl}}"]
+                },
+                "description": "Add Club product to cart"
+            },
+            "response": []
+        },
+        {
+            "name": "5. Create Credit Card Token",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"query\": \"mutation CreateCreditCardToken(\\n    $number: String!\\n    $holder: String!\\n    $expirationDate: String!\\n    $securityCode: String!\\n    $issuer: String!\\n    $isDefault: Boolean!\\n    $validation: String!\\n    $customer: CustomerInput!\\n) {\\n    createCreditCardToken(input: {\\n        number: $number\\n        holder: $holder\\n        expirationDate: $expirationDate\\n        securityCode: $securityCode\\n        issuer: $issuer\\n        isDefault: $isDefault\\n        validation: $validation\\n        customer: $customer\\n    }) {\\n        edge {\\n            id\\n            ownerId\\n            status\\n            issuer\\n            lastFour\\n            holder\\n            expirationDate\\n            isDefault\\n            createdAt\\n        }\\n        errors {\\n            message\\n        }\\n    }\\n}\\n\",\n  \"operationName\": \"CreateCreditCardToken\",\n  \"variables\": {\n    \"number\": \"4444444444444448\",\n    \"holder\": \"Test Automation\",\n    \"expirationDate\": \"12/2040\",\n    \"securityCode\": \"123\",\n    \"issuer\": \"Visa\",\n    \"isDefault\": false,\n    \"validation\": \"SIMPLE\",\n    \"customer\": {\n      \"email\": \"{{userEmail}}\",\n      \"firstName\": \"Test\",\n      \"lastName\": \"Automation\",\n      \"documentNumber\": \"04246239003\",\n      \"documentType\": \"CPF\",\n      \"phone\": \"11995399337\",\n      \"address\": {\n        \"street\": \"Praça da Sé\",\n        \"number\": \"01\",\n        \"complement\": \"\",\n        \"neighborhood\": \"Sé\",\n        \"city\": \"São Paulo\",\n        \"state\": \"SP\",\n        \"postalCode\": \"01001-001\",\n        \"country\": \"BR\"\n      }\n    }\n  }\n}"
+                },
+                "url": {
+                    "raw": "{{graphqlUrl}}",
+                    "host": ["{{graphqlUrl}}"]
+                },
+                "description": "Tokenize credit card and get vault ID"
+            },
+            "response": []
+        },
+        {
+            "name": "6. Set Payment Method (Credit Card)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"query\": \"mutation SetPaymentMethodOnCart($cartId: String!, $vaultId: String!, $installments: Int) {\\n    setPaymentMethodOnCart(\\n        input: {\\n            cart_id: $cartId\\n            payment_method: {\\n                code: \\\"payment_service_credit_card\\\"\\n                vault: $vaultId\\n                installments: $installments\\n            }\\n        }\\n    ) {\\n        cart {\\n            distribution_center\\n            email\\n            id\\n            scheduling_type\\n            sale_mode\\n            selected_payment_method {\\n                code\\n                vault\\n                installments\\n            }\\n        }\\n    }\\n}\\n\",\n  \"operationName\": \"SetPaymentMethodOnCart\",\n  \"variables\": {\n    \"cartId\": \"{{cartId}}\",\n    \"vaultId\": \"{{vaultId}}\",\n    \"installments\": 1\n  }\n}"
+                },
+                "url": {
+                    "raw": "{{graphqlUrl}}",
+                    "host": ["{{graphqlUrl}}"]
+                },
+                "description": "Set payment method to credit card with vault"
+            },
+            "response": []
+        },
+        {
+            "name": "7. Place Order",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"query\": \"mutation PlaceOrder($cartId: String!) {\\n    placeOrder(input: { cart_id: $cartId }) {\\n        order {\\n            order_number\\n        }\\n    }\\n}\\n\",\n  \"operationName\": \"PlaceOrder\",\n  \"variables\": {\n    \"cartId\": \"{{cartId}}\"\n  }\n}"
+                },
+                "url": {
+                    "raw": "{{graphqlUrl}}",
+                    "host": ["{{graphqlUrl}}"]
+                },
+                "description": "Finalize the order"
+            },
+            "response": []
+        }
+    ],
+    "variable": [
+        {
+            "key": "graphqlUrl",
+            "value": "https://qa.ziyou.com.br/graphql"
+        },
+        {
+            "key": "userEmail",
+            "value": "seu.email@ziyou.com.br"
+        },
+        {
+            "key": "userPassword",
+            "value": "sua_senha"
+        },
+        {
+            "key": "token",
+            "value": "TOKEN_DO_LOGIN"
+        },
+        {
+            "key": "cartId",
+            "value": "ID_DO_CARRINHO"
+        },
+        {
+            "key": "vaultId",
+            "value": "ID_DO_VAULT_CARTAO"
+        }
+    ]
+}

@@ -20,8 +20,7 @@ chromeDriver
 
 # Test reports
 junit-results/
-allure-results/
-allure-report/
+results/
 
 # Environment variables
 .env
@@ -31,3 +30,6 @@ results/nrf-connect/*_result.txt
 
 # Windows reserved names
 nul
+
+# Docs
+docs/images

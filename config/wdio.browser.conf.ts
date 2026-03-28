@@ -6,10 +6,7 @@ export const config: WebdriverIO.Config = {
     // ============
     // Specs
     // ============
-    specs: [
-        "../tests/specs/**/browser*.spec.ts",
-        "../tests/specs/web/*.spec.ts",
-    ],
+    specs: ["../tests/specs/web/*.spec.ts"],
 
     // ============
     // Capabilities

@@ -1,0 +1,300 @@
+{
+    "_type": "export",
+    "__export_format": 4,
+    "__export_date": "2026-03-27T14:16:13.309Z",
+    "__export_source": "insomnia.desktop.app:v2023.5.8",
+    "resources": [
+        {
+            "_id": "req_ziyou_graphql_generateCustomerToken",
+            "parentId": "fld_ziyou_api",
+            "modified": 1774621080000,
+            "created": 1774621080000,
+            "url": "{{ _.graphqlUrl }}",
+            "name": "Generate Customer Token",
+            "description": "Authenticates a user and returns a Bearer token",
+            "method": "POST",
+            "body": {
+                "mimeType": "application/json",
+                "text": "{\n  \"query\": \"mutation GenerateCustomerToken($email: String!, $password: String!) {\\n\\tgenerateCustomerToken(email: $email, password: $password) {\\n\\t\\ttoken\\n\\t}\\n}\\n\",\n  \"operationName\": \"GenerateCustomerToken\",\n  \"variables\": {\n    \"email\": \"{{ _.userEmail }}\",\n    \"password\": \"{{ _.userPassword }}\"\n  }\n}"
+            },
+            "parameters": [],
+            "headers": [
+                {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                }
+            ],
+            "authentication": {},
+            "metaSortKey": -1774621080000,
+            "isPrivate": false,
+            "settingStoreCookies": true,
+            "settingSendCookies": true,
+            "settingDisableRenderRequestBody": false,
+            "settingEncodeUrl": true,
+            "settingRebuildPath": true,
+            "settingFollowRedirects": "global",
+            "_type": "request"
+        },
+        {
+            "_id": "fld_ziyou_api",
+            "parentId": "wrk_ziyou",
+            "modified": 1774621070000,
+            "created": 1774621070000,
+            "name": "ZiYou GraphQL API",
+            "description": "GraphQL API queries for ZiYou subscription with credit card",
+            "environment": {},
+            "environmentPropertyOrder": null,
+            "metaSortKey": -1774621070000,
+            "_type": "request_group"
+        },
+        {
+            "_id": "wrk_ziyou",
+            "parentId": null,
+            "modified": 1774621060000,
+            "created": 1774621060000,
+            "name": "ZiYou API",
+            "description": "ZiYou API Collection",
+            "scope": "collection",
+            "_type": "workspace"
+        },
+        {
+            "_id": "req_ziyou_graphql_createCustomerAddress",
+            "parentId": "fld_ziyou_api",
+            "modified": 1774621081000,
+            "created": 1774621081000,
+            "url": "{{ _.graphqlUrl }}",
+            "name": "Create Customer Address",
+            "description": "Creates a default billing/shipping address for the customer",
+            "method": "POST",
+            "body": {
+                "mimeType": "application/json",
+                "text": "{\n  \"query\": \"mutation CreateCustomerAddress(\\n\\t$firstname: String\\n\\t$lastname: String\\n\\t$telephone: String\\n\\t$postcode: String\\n\\t$street: String\\n\\t$number: String\\n\\t$complement: String\\n\\t$neighborhood: String\\n\\t$region: String\\n\\t$region_code: String\\n\\t$region_id: Int\\n\\t$city: String\\n\\t$country_code: CountryCodeEnum\\n) {\\n\\tcreateCustomerAddress(\\n\\t\\tinput: {\\n\\t\\t\\tfirstname: $firstname\\n\\t\\t\\tlastname: $lastname\\n\\t\\t\\ttelephone: $telephone\\n\\t\\t\\tpostcode: $postcode\\n\\t\\t\\tstreet: [$street]\\n\\t\\t\\tnumber: $number\\n\\t\\t\\tcomplement: $complement\\n\\t\\t\\tneighborhood: $neighborhood\\n\\t\\t\\tregion: {\\n\\t\\t\\t\\tregion: $region\\n\\t\\t\\t\\tregion_code: $region_code\\n\\t\\t\\t\\tregion_id: $region_id\\n\\t\\t\\t}\\n\\t\\t\\tcity: $city\\n\\t\\t\\tcountry_code: $country_code\\n\\t\\t\\tdefault_billing: true\\n\\t\\t\\tdefault_shipping: true\\n\\t\\t}\\n\\t) {\\n\\t\\tid\\n\\t\\tstreet\\n\\t}\\n}\\n\",\n  \"operationName\": \"CreateCustomerAddress\",\n  \"variables\": {\n    \"city\": \"São Paulo\",\n    \"firstname\": \"Test\",\n    \"lastname\": \"Automation\",\n    \"neighborhood\": \"Sé\",\n    \"number\": \"01\",\n    \"postcode\": \"01001001\",\n    \"street\": \"Praça da Sé\",\n    \"telephone\": \"92993012809\",\n    \"region\": \"São Paulo\",\n    \"region_code\": \"SP\",\n    \"region_id\": 508,\n    \"country_code\": \"BR\"\n  }\n}"
+            },
+            "parameters": [],
+            "headers": [
+                {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                },
+                {
+                    "name": "Authorization",
+                    "value": "Bearer {{ _.token }}"
+                }
+            ],
+            "authentication": {},
+            "metaSortKey": -1774621079000,
+            "isPrivate": false,
+            "settingStoreCookies": true,
+            "settingSendCookies": true,
+            "settingDisableRenderRequestBody": false,
+            "settingEncodeUrl": true,
+            "settingRebuildPath": true,
+            "settingFollowRedirects": "global",
+            "_type": "request"
+        },
+        {
+            "_id": "req_ziyou_graphql_createEmptyCart",
+            "parentId": "fld_ziyou_api",
+            "modified": 1774621082000,
+            "created": 1774621082000,
+            "url": "{{ _.graphqlUrl }}",
+            "name": "Create Empty Cart",
+            "description": "Creates an empty cart and returns the cart ID",
+            "method": "POST",
+            "body": {
+                "mimeType": "application/json",
+                "text": "{\n  \"query\": \"mutation CreateEmptyCart {\\n    createEmptyCart\\n}\\n\",\n  \"operationName\": \"CreateEmptyCart\",\n  \"variables\": {}\n}"
+            },
+            "parameters": [],
+            "headers": [
+                {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                },
+                {
+                    "name": "Authorization",
+                    "value": "Bearer {{ _.token }}"
+                }
+            ],
+            "authentication": {},
+            "metaSortKey": -1774621078000,
+            "isPrivate": false,
+            "settingStoreCookies": true,
+            "settingSendCookies": true,
+            "settingDisableRenderRequestBody": false,
+            "settingEncodeUrl": true,
+            "settingRebuildPath": true,
+            "settingFollowRedirects": "global",
+            "_type": "request"
+        },
+        {
+            "_id": "req_ziyou_graphql_addProductsToCart",
+            "parentId": "fld_ziyou_api",
+            "modified": 1774621083000,
+            "created": 1774621083000,
+            "url": "{{ _.graphqlUrl }}",
+            "name": "Add Products To Cart",
+            "description": "Adds the Club product to cart",
+            "method": "POST",
+            "body": {
+                "mimeType": "application/json",
+                "text": "{\n  \"query\": \"mutation AddProductsToCart(\\n    $cartId: String!\\n    $mode: SaleModeEnum!\\n    $quantity: Float!\\n    $sku: String!\\n) {\\n    addProductsToCart(\\n        cartId: $cartId\\n        items: [{ data: { quantity: $quantity, sku: $sku } }]\\n        mode: $mode\\n        reset: true\\n    ) {\\n        cart {\\n            id\\n            sale_mode\\n            items {\\n                id\\n                quantity\\n                prices {\\n                    price {\\n                        value\\n                    }\\n                }\\n                product {\\n                    sku\\n                    stock_status\\n                }\\n            }\\n        }\\n    }\\n}\\n\",\n  \"operationName\": \"AddProductsToCart\",\n  \"variables\": {\n    \"cartId\": \"{{ _.cartId }}\",\n    \"mode\": \"RENT\",\n    \"quantity\": 1,\n    \"sku\": \"club\"\n  }\n}"
+            },
+            "parameters": [],
+            "headers": [
+                {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                },
+                {
+                    "name": "Authorization",
+                    "value": "Bearer {{ _.token }}"
+                }
+            ],
+            "authentication": {},
+            "metaSortKey": -1774621077000,
+            "isPrivate": false,
+            "settingStoreCookies": true,
+            "settingSendCookies": true,
+            "settingDisableRenderRequestBody": false,
+            "settingEncodeUrl": true,
+            "settingRebuildPath": true,
+            "settingFollowRedirects": "global",
+            "_type": "request"
+        },
+        {
+            "_id": "req_ziyou_graphql_createCreditCardToken",
+            "parentId": "fld_ziyou_api",
+            "modified": 1774621084000,
+            "created": 1774621084000,
+            "url": "{{ _.graphqlUrl }}",
+            "name": "Create Credit Card Token",
+            "description": "Tokenizes a credit card and returns the vault ID",
+            "method": "POST",
+            "body": {
+                "mimeType": "application/json",
+                "text": "{\n  \"query\": \"mutation CreateCreditCardToken(\\n    $number: String!\\n    $holder: String!\\n    $expirationDate: String!\\n    $securityCode: String!\\n    $issuer: String!\\n    $isDefault: Boolean!\\n    $validation: String!\\n    $customer: CustomerInput!\\n) {\\n    createCreditCardToken(input: {\\n        number: $number\\n        holder: $holder\\n        expirationDate: $expirationDate\\n        securityCode: $securityCode\\n        issuer: $issuer\\n        isDefault: $isDefault\\n        validation: $validation\\n        customer: $customer\\n    }) {\\n        edge {\\n            id\\n            ownerId\\n            status\\n            issuer\\n            lastFour\\n            holder\\n            expirationDate\\n            isDefault\\n            createdAt\\n        }\\n        errors {\\n            message\\n        }\\n    }\\n}\\n\",\n  \"operationName\": \"CreateCreditCardToken\",\n  \"variables\": {\n    \"number\": \"4444444444444448\",\n    \"holder\": \"Test Automation\",\n    \"expirationDate\": \"12/2040\",\n    \"securityCode\": \"123\",\n    \"issuer\": \"Visa\",\n    \"isDefault\": false,\n    \"validation\": \"SIMPLE\",\n    \"customer\": {\n      \"email\": \"{{ _.userEmail }}\",\n      \"firstName\": \"Test\",\n      \"lastName\": \"Automation\",\n      \"documentNumber\": \"04246239003\",\n      \"documentType\": \"CPF\",\n      \"phone\": \"11995399337\",\n      \"address\": {\n        \"street\": \"Praça da Sé\",\n        \"number\": \"01\",\n        \"complement\": \"\",\n        \"neighborhood\": \"Sé\",\n        \"city\": \"São Paulo\",\n        \"state\": \"SP\",\n        \"postalCode\": \"01001-001\",\n        \"country\": \"BR\"\n      }\n    }\n  }\n}"
+            },
+            "parameters": [],
+            "headers": [
+                {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                },
+                {
+                    "name": "Authorization",
+                    "value": "Bearer {{ _.token }}"
+                }
+            ],
+            "authentication": {},
+            "metaSortKey": -1774621076000,
+            "isPrivate": false,
+            "settingStoreCookies": true,
+            "settingSendCookies": true,
+            "settingDisableRenderRequestBody": false,
+            "settingEncodeUrl": true,
+            "settingRebuildPath": true,
+            "settingFollowRedirects": "global",
+            "_type": "request"
+        },
+        {
+            "_id": "req_ziyou_graphql_setPaymentMethodWithCreditCard",
+            "parentId": "fld_ziyou_api",
+            "modified": 1774621085000,
+            "created": 1774621085000,
+            "url": "{{ _.graphqlUrl }}",
+            "name": "Set Payment Method With Credit Card",
+            "description": "Sets the payment method to credit card with vault ID",
+            "method": "POST",
+            "body": {
+                "mimeType": "application/json",
+                "text": "{\n  \"query\": \"mutation SetPaymentMethodOnCart($cartId: String!, $vaultId: String!, $installments: Int) {\\n    setPaymentMethodOnCart(\\n        input: {\\n            cart_id: $cartId\\n            payment_method: {\\n                code: \\\"payment_service_credit_card\\\"\\n                vault: $vaultId\\n                installments: $installments\\n            }\\n        }\\n    ) {\\n        cart {\\n            distribution_center\\n            email\\n            id\\n            scheduling_type\\n            sale_mode\\n            selected_payment_method {\\n                code\\n                vault\\n                installments\\n            }\\n        }\\n    }\\n}\\n\",\n  \"operationName\": \"SetPaymentMethodOnCart\",\n  \"variables\": {\n    \"cartId\": \"{{ _.cartId }}\",\n    \"vaultId\": \"{{ _.vaultId }}\",\n    \"installments\": 1\n  }\n}"
+            },
+            "parameters": [],
+            "headers": [
+                {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                },
+                {
+                    "name": "Authorization",
+                    "value": "Bearer {{ _.token }}"
+                }
+            ],
+            "authentication": {},
+            "metaSortKey": -1774621075000,
+            "isPrivate": false,
+            "settingStoreCookies": true,
+            "settingSendCookies": true,
+            "settingDisableRenderRequestBody": false,
+            "settingEncodeUrl": true,
+            "settingRebuildPath": true,
+            "settingFollowRedirects": "global",
+            "_type": "request"
+        },
+        {
+            "_id": "req_ziyou_graphql_placeOrder",
+            "parentId": "fld_ziyou_api",
+            "modified": 1774621086000,
+            "created": 1774621086000,
+            "url": "{{ _.graphqlUrl }}",
+            "name": "Place Order",
+            "description": "Finalizes the order and returns the order number",
+            "method": "POST",
+            "body": {
+                "mimeType": "application/json",
+                "text": "{\n  \"query\": \"mutation PlaceOrder($cartId: String!) {\\n    placeOrder(input: { cart_id: $cartId }) {\\n        order {\\n            order_number\\n        }\\n    }\\n}\\n\",\n  \"operationName\": \"PlaceOrder\",\n  \"variables\": {\n    \"cartId\": \"{{ _.cartId }}\"\n  }\n}"
+            },
+            "parameters": [],
+            "headers": [
+                {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                },
+                {
+                    "name": "Authorization",
+                    "value": "Bearer {{ _.token }}"
+                }
+            ],
+            "authentication": {},
+            "metaSortKey": -1774621074000,
+            "isPrivate": false,
+            "settingStoreCookies": true,
+            "settingSendCookies": true,
+            "settingDisableRenderRequestBody": false,
+            "settingEncodeUrl": true,
+            "settingRebuildPath": true,
+            "settingFollowRedirects": "global",
+            "_type": "request"
+        },
+        {
+            "_id": "env_ziyou",
+            "parentId": "wrk_ziyou",
+            "modified": 1774621090000,
+            "created": 1774621090000,
+            "name": "Base Environment",
+            "data": {
+                "graphqlUrl": "https://qa.ziyou.com.br/graphql",
+                "userEmail": "seu.email@ziyou.com.br",
+                "userPassword": "sua_senha",
+                "token": "TOKEN-GERADO-PELO-LOGIN",
+                "cartId": "ID-DO-CARRINHO",
+                "vaultId": "ID-DO-VAULT-CARTAO"
+            },
+            "dataPropertyOrder": {
+                "&": [
+                    "graphqlUrl",
+                    "userEmail",
+                    "userPassword",
+                    "token",
+                    "cartId",
+                    "vaultId"
+                ]
+            },
+            "color": null,
+            "isPrivate": false,
+            "metaSortKey": 1774621090000,
+            "_type": "environment"
+        }
+    ]
+}

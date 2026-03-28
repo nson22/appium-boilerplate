@@ -22,7 +22,7 @@ export const config: WebdriverIO.Config = {
                 },
                 // Configuração simplificada do JUnit reporter
                 attachments: true, // Inclui anexos como screenshots nos relatórios
-                packageName: "ziyou.tests", // Nome do pacote para relatórios
+                packageName: process.env.APP_PACKAGE || "com.ziyouplus.debug", // Nome do pacote para relatórios
             },
         ],
     ],

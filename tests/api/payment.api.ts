@@ -8,6 +8,12 @@ import { graphqlRequest } from "./graphql-client.js";
 
 // ─── Types ─────────────────────────────────────────────────────
 
+export interface SelectedPaymentMethod {
+    code: string;
+    vault?: string | null;
+    installments?: number | null;
+}
+
 export interface SetPaymentMethodResult {
     setPaymentMethodOnCart: {
         cart: {
@@ -16,10 +22,7 @@ export interface SetPaymentMethodResult {
             id: string;
             scheduling_type: string;
             sale_mode: string;
-            selected_payment_method: {
-                code: string;
-                vault: boolean | null;
-            };
+            selected_payment_method: SelectedPaymentMethod;
         };
     };
 }
@@ -34,7 +37,7 @@ export interface PlaceOrderResult {
 
 // ─── Mutations ─────────────────────────────────────────────────
 
-const SET_PAYMENT_METHOD_MUTATION = `
+const SET_PAYMENT_METHOD_FREE_MUTATION = `
 mutation SetPaymentMethodOnCart($cartId: String!) {
     setPaymentMethodOnCart(
         input: {
@@ -53,6 +56,34 @@ mutation SetPaymentMethodOnCart($cartId: String!) {
             selected_payment_method {
                 code
                 vault
+            }
+        }
+    }
+}
+`;
+
+const SET_PAYMENT_METHOD_CREDIT_CARD_MUTATION = `
+mutation SetPaymentMethodOnCart($cartId: String!, $vaultId: String!, $installments: Int) {
+    setPaymentMethodOnCart(
+        input: {
+            cart_id: $cartId
+            payment_method: {
+                code: "payment_service_credit_card"
+                vault: $vaultId
+                installments: $installments
+            }
+        }
+    ) {
+        cart {
+            distribution_center
+            email
+            id
+            scheduling_type
+            sale_mode
+            selected_payment_method {
+                code
+                vault
+                installments
             }
         }
     }
@@ -83,8 +114,32 @@ export async function setPaymentMethodOnCart(
     cartId: string,
 ): Promise<SetPaymentMethodResult["setPaymentMethodOnCart"]["cart"]> {
     const data = await graphqlRequest<SetPaymentMethodResult>(
-        SET_PAYMENT_METHOD_MUTATION,
+        SET_PAYMENT_METHOD_FREE_MUTATION,
         { cartId },
+        "SetPaymentMethodOnCart",
+        token,
+    );
+    return data.setPaymentMethodOnCart.cart;
+}
+
+/**
+ * Sets the payment method on the cart to credit card with vault.
+ *
+ * @param token - Bearer token
+ * @param cartId - Cart ID
+ * @param vaultId - Credit card vault ID from createCreditCardToken
+ * @param installments - Number of installments (default: 1)
+ * @returns Cart data with selected payment method
+ */
+export async function setPaymentMethodWithCreditCard(
+    token: string,
+    cartId: string,
+    vaultId: string,
+    installments: number = 1,
+): Promise<SetPaymentMethodResult["setPaymentMethodOnCart"]["cart"]> {
+    const data = await graphqlRequest<SetPaymentMethodResult>(
+        SET_PAYMENT_METHOD_CREDIT_CARD_MUTATION,
+        { cartId, vaultId, installments },
         "SetPaymentMethodOnCart",
         token,
     );
